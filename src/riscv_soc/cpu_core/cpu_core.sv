@@ -39,6 +39,8 @@ logic redirect_pc_request_mem;
 logic [31:0] redirect_next_pc_mem;
 logic load_use_stall_if;
 
+logic mult_stall_ex;
+
 rs_forward_mux_sel_t rs1_forward_mux_sel_id;
 rs_forward_mux_sel_t rs2_forward_mux_sel_id;
 
@@ -57,7 +59,7 @@ instruction_fetch_stage_if if_stage (
     // Inputs
     .clk              (clk),
     .reset_n          (reset_n),
-    .stall_if           (load_use_stall_if),
+    .stall_if           (load_use_stall_if || mult_stall_ex),
     .redirect_request_mem(redirect_pc_request_mem),
     .redirect_pc_mem     (redirect_next_pc_mem),
     .imem_req_ready_if  (imem_req_ready_if),
@@ -97,15 +99,19 @@ decode_stage_id decode_stage (
 
 execute_stage_ex execute_stage (
     // Inputs
+    .clk                (clk),
+    .reset_n            (reset_n),
     .id_ex_reg_q        (id_ex_reg_q),
     .ex_mem_reg_q       (ex_mem_reg_q), // need to connect ex_mem_reg_q to the execute stage for forwarding logic
     // .wb_data_wb             (wb_data_wb),
     .wb_data_wb             (wb_forward_data_wb), // use dedicated forwarding data, which doesn't include MEM forwarding
+    .redirect_pc_request_from_mem(redirect_pc_request_mem), // redirect pc request from MEM stage, to flush the mult pipeline if needed
 
     // Outputs
-    .ex_mem_reg_d         (ex_mem_reg_d)
+    .ex_mem_reg_d         (ex_mem_reg_d),
     // .redirect_pc_request_ex(redirect_pc_request_ex),
     // .redirect_next_pc_ex   (redirect_next_pc_ex)
+    .mult_stall_ex      (mult_stall_ex)
 );
 
 memory_stage_mem memory_stage (
@@ -176,6 +182,7 @@ pipeline_registers pipeline_regs (
     .reset_n         (reset_n),
     .redirect_request_mem(redirect_pc_request_mem),
     .load_use_stall_if  (load_use_stall_if),
+    .mult_stall_ex      (mult_stall_ex),
     .if_id_reg_d     (if_id_reg_d),
     .id_ex_reg_d     (id_ex_reg_d),
     .ex_mem_reg_d    (ex_mem_reg_d),

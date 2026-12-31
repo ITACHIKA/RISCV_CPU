@@ -15,6 +15,7 @@ module control_id(
     output logic    mem_we,
     output wb_sel_t wb_sel,
     output alu_op_t alu_op,
+    output mult_op_t mult_op,
     output pc_sel_t pc_sel,
     output logic    illegal_instr,
     output alu_src_a_sel_t    alu_src_a_sel,
@@ -36,6 +37,7 @@ always_comb begin
     mem_we = 1'b0;
     wb_sel = WB_ALU;
     alu_op = ALU_INVALID;
+    mult_op = MULT_INVALID;
     pc_sel = PC_NEXT;
     memsize = MEM_BYTE;
     memsign = MEM_SIGNED;
@@ -96,80 +98,40 @@ always_comb begin
             alu_src_b_sel = ALU_SRC_B_RS2;
             uses_rs1 = 1'b1;
             uses_rs2 = 1'b1;
-            unique case(funct3)
-                F3_ADD: begin // also F3_SUB
-                    if(funct7 == F7_ADD)
-                        alu_op = ALU_ADD;
-                    else if(funct7 == F7_SUB)
-                        alu_op = ALU_SUB;
-                    else begin
-                        alu_op = ALU_INVALID;
-                        illegal_instr = 1'b1;
-                    end
+            unique case ({funct7, funct3})
+                OP_ADD:  alu_op = ALU_ADD;
+                OP_SUB:  alu_op = ALU_SUB;
+                OP_SLL:  alu_op = ALU_SLL;
+                OP_SLT:  alu_op = ALU_SLT;
+                OP_SLTU: alu_op = ALU_SLTU;
+                OP_XOR:  alu_op = ALU_XOR;
+                OP_SRL:  alu_op = ALU_SRL;
+                OP_SRA:  alu_op = ALU_SRA;
+                OP_OR:   alu_op = ALU_OR;
+                OP_AND:  alu_op = ALU_AND;
+                OP_MUL: begin
+                    mult_op = MULT_MUL;
+                    wb_sel = WB_MULT;
                 end
-                F3_SLT: begin
-                    if(funct7 == F7_SLT)
-                        alu_op = ALU_SLT;
-                    else begin
-                        alu_op = ALU_INVALID;
-                        illegal_instr = 1'b1;
-                    end
+                OP_MULH: begin
+                    mult_op = MULT_MULH;
+                    wb_sel = WB_MULT;
                 end
-                F3_SLTU: begin
-                    if(funct7 == F7_SLTU)
-                        alu_op = ALU_SLTU;
-                    else begin
-                        alu_op = ALU_INVALID;
-                        illegal_instr = 1'b1;
-                    end
+                OP_MULHSU: begin
+                    mult_op = MULT_MULHSU;
+                    wb_sel = WB_MULT;
                 end
-                F3_XOR: begin
-                    if(funct7 == F7_XOR)
-                        alu_op = ALU_XOR;
-                    else begin
-                        alu_op = ALU_INVALID;
-                        illegal_instr = 1'b1;
-                    end
-                end
-                F3_OR: begin
-                    if(funct7 == F7_OR)
-                        alu_op = ALU_OR;
-                    else begin
-                        alu_op = ALU_INVALID;
-                        illegal_instr = 1'b1;
-                    end                    
-                end
-                F3_AND: begin
-                    if(funct7 == F7_AND)
-                        alu_op = ALU_AND;
-                    else begin
-                        alu_op = ALU_INVALID;
-                        illegal_instr = 1'b1;
-                    end
-                end
-                F3_SLL: begin
-                    if(funct7==F7_SLL)
-                        alu_op = ALU_SLL;
-                        else begin
-                            alu_op = ALU_INVALID;
-                            illegal_instr = 1'b1;
-                        end
-                end
-                F3_SRL: begin //also F3_SRA
-                    if(funct7==F7_SRL)
-                        alu_op = ALU_SRL;
-                    else if(funct7==F7_SRA)
-                        alu_op = ALU_SRA;
-                    else begin
-                        alu_op = ALU_INVALID;
-                        illegal_instr = 1'b1;
-                    end
+                OP_MULHU: begin
+                    mult_op = MULT_MULHU;
+                    wb_sel = WB_MULT;
                 end
                 default: begin
                     alu_op = ALU_INVALID;
+                    mult_op = MULT_INVALID;
+                    reg_we = 1'b0;
                     illegal_instr = 1'b1;
                 end
-            endcase           
+            endcase
         end
         OPCODE_LUI: begin
             reg_we = 1'b1;

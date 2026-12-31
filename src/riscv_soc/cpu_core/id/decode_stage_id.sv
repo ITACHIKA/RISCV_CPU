@@ -34,6 +34,7 @@ alu_op_t alu_op_id;
 pc_sel_t pc_sel_id;
 alu_src_a_sel_t alu_src_a_sel_id;
 alu_src_b_sel_t alu_src_b_sel_id;
+mult_op_t mult_op_id;
 mem_size_t memsize_id;
 mem_sign_t memsign_id;
 logic uses_rs1_id;
@@ -72,6 +73,7 @@ control_id control (
     .mem_we       (mem_we_id),
     .wb_sel       (wb_sel_id),
     .alu_op       (alu_op_id),
+    .mult_op      (mult_op_id),
     .pc_sel       (pc_sel_id),
     .illegal_instr(illegal_instr_id),
     .alu_src_a_sel(alu_src_a_sel_id),
@@ -133,6 +135,7 @@ always_comb begin
     id_ex_reg_d.funct3        = funct3_id;
     id_ex_reg_d.rs1_forward_mux_sel = rs1_forward_mux_sel;
     id_ex_reg_d.rs2_forward_mux_sel = rs2_forward_mux_sel;
+    id_ex_reg_d.mult_op       = mult_op_id;
     id_ex_reg_d.valid         = if_id_reg_q.valid;
 end
 

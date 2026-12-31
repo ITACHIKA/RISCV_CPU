@@ -4,16 +4,20 @@ import riscv_pkg::*;
 
 module execute_stage_ex (
     // Inputs
+    input  logic                  clk,
+    input  logic                  reset_n,
     input  id_ex_reg_t            id_ex_reg_q,
     input  ex_mem_reg_t           ex_mem_reg_q,
     input  logic [31:0]           wb_data_wb,
+    input  logic                  redirect_pc_request_from_mem,
     // input  rs_forward_mux_sel_t   rs1_forward_mux_sel_ex,
     // input  rs_forward_mux_sel_t   rs2_forward_mux_sel_ex,
 
     // Outputs
-    output ex_mem_reg_t           ex_mem_reg_d
+    output ex_mem_reg_t           ex_mem_reg_d,
     // output logic                  redirect_pc_request_ex,
     // output logic [31:0]           redirect_next_pc_ex
+    output logic                  mult_stall_ex
 );
 
 logic [31:0] mem_forward_result_ex;
@@ -22,10 +26,13 @@ logic [31:0] rs2_forward_result_ex;
 logic [31:0] alu_a_ex;
 logic [31:0] alu_b_ex;
 logic [31:0] alu_result_ex;
+logic [31:0] mult_result_ex;
 logic eq_ex;
 logic less_signed_ex;
 logic less_unsigned_ex;
 logic branch_taken_ex;
+
+logic is_mult_ex; // this is a mult instruction
 
 logic redirect_pc_request_ex;
 logic [31:0] redirect_next_pc_ex;
@@ -81,6 +88,8 @@ always_comb begin
     endcase
 end
 
+assign is_mult_ex = (id_ex_reg_q.wb_sel == WB_MULT) && (id_ex_reg_q.valid == 1'b1);
+
 comparator_ex comparator (
     // Inputs
     .a(alu_a_ex),
@@ -135,11 +144,27 @@ control_flow_resolver_ex control_flow_resolver (
     .btb_actual_taken   (btb_actual_taken_ex)
 );
 
+mult_ex #(
+    .USE_DSP(1 /* default 1'b1 */)
+ ) mult_ex (
+    .clk    (clk),
+    .reset_n(reset_n),
+    .a      (alu_a_ex),
+    .b      (alu_b_ex),
+    .mult_op(id_ex_reg_q.mult_op),
+    .is_mult(is_mult_ex),
+    .rdrpc  (redirect_pc_request_from_mem), // redirect pc request from MEM stage, to flush the mult pipeline if needed
+
+    // Outputs
+    .result     (mult_result_ex),
+    .mult_stall (mult_stall_ex)
+);
+
 always_comb begin
     ex_mem_reg_d            = '0;
     ex_mem_reg_d.pc         = id_ex_reg_q.pc; // for BTB update in MEM stage
     ex_mem_reg_d.pcplus4    = id_ex_reg_q.pcplus4;
-    ex_mem_reg_d.alu_result = alu_result_ex;
+    ex_mem_reg_d.alu_result = (id_ex_reg_q.wb_sel == WB_MULT) ? mult_result_ex : alu_result_ex;
     ex_mem_reg_d.rs2_data   = rs2_forward_result_ex;
     ex_mem_reg_d.rd         = id_ex_reg_q.rd;
     ex_mem_reg_d.rs1        = id_ex_reg_q.rs1;
@@ -152,7 +177,7 @@ always_comb begin
     ex_mem_reg_d.wb_sel     = id_ex_reg_q.wb_sel;
     // determine MEM->EX forward data WHEN data to be forwarded is still in EX stage
     // saves comparison timing in MEM stage. The case of forwarding dmem data is handled by stall so not covered here.
-    ex_mem_reg_d.forward_data = (id_ex_reg_q.wb_sel == WB_PC) ? id_ex_reg_q.pcplus4 : alu_result_ex;
+    ex_mem_reg_d.forward_data = (id_ex_reg_q.wb_sel == WB_PC) ? id_ex_reg_q.pcplus4 : (id_ex_reg_q.wb_sel == WB_MULT) ? mult_result_ex : alu_result_ex;
     ex_mem_reg_d.predicted_taken = id_ex_reg_q.predicted_taken;
     ex_mem_reg_d.actual_taken = btb_actual_taken_ex;
     ex_mem_reg_d.predicted_pc = id_ex_reg_q.predicted_pc;

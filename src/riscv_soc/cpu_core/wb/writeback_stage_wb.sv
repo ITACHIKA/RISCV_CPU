@@ -34,6 +34,7 @@ lsu_wb lsu_wb (
 always_comb begin
     unique case (mem_wb_reg_q.wb_sel)
         WB_ALU:  wb_data_wb = mem_wb_reg_q.alu_result;
+        WB_MULT: wb_data_wb = mem_wb_reg_q.alu_result;
         WB_MEM:  wb_data_wb = load_data_wb;
         WB_PC:   wb_data_wb = mem_wb_reg_q.pcplus4;
         default: wb_data_wb = 32'd0;
@@ -45,6 +46,7 @@ end
 always_comb begin
     unique case (mem_wb_reg_q.wb_sel)
         WB_ALU:  wb_forward_data_wb = mem_wb_reg_q.alu_result;
+        WB_MULT: wb_forward_data_wb = mem_wb_reg_q.alu_result;
         WB_PC:   wb_forward_data_wb = mem_wb_reg_q.pcplus4;
         default: wb_forward_data_wb = 32'd0;
     endcase
