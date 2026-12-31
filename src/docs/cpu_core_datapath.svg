@@ -1,0 +1,273 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1350" viewBox="0 0 2400 1350" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <style>
+      .title { font: 700 38px Arial, sans-serif; fill: #172033; }
+      .core-label { font: 700 24px Arial, sans-serif; fill: #172033; }
+      .stage-title { font: 700 30px Arial, sans-serif; fill: #172033; }
+      .block-title { font: 700 19px Arial, sans-serif; fill: #172033; text-anchor: middle; }
+      .small { font: 16px Arial, sans-serif; fill: #172033; }
+      .tiny { font: 14px Arial, sans-serif; fill: #172033; }
+      .signal { font: 700 15px Arial, sans-serif; fill: #172033; }
+      .redtext { font: 700 17px Arial, sans-serif; fill: #d62828; }
+      .bluetext { font: 700 17px Arial, sans-serif; fill: #1769c2; }
+      .orangetext { font: 700 17px Arial, sans-serif; fill: #e67800; }
+      .purpletext { font: 700 17px Arial, sans-serif; fill: #7137b8; }
+      .greentext { font: 700 17px Arial, sans-serif; fill: #148a3b; }
+      .stage { stroke: #526174; stroke-width: 2; rx: 12; }
+      .reg { fill: #eef1f5; stroke: #526174; stroke-width: 2; rx: 7; }
+      .block { fill: #eaf4fb; stroke: #35556f; stroke-width: 2.2; rx: 9; }
+      .mux { fill: #edf5fb; stroke: #35556f; stroke-width: 2.2; }
+      .main { fill: none; stroke: #172033; stroke-width: 3; marker-end: url(#arrow-black); }
+      .main-thin { fill: none; stroke: #172033; stroke-width: 2.2; marker-end: url(#arrow-black); }
+      .control { fill: none; stroke: #1769c2; stroke-width: 3.5; marker-end: url(#arrow-blue); }
+      .redirect { fill: none; stroke: #d62828; stroke-width: 4; marker-end: url(#arrow-red); }
+      .flush { fill: none; stroke: #d62828; stroke-width: 3; stroke-dasharray: 10 8; marker-end: url(#arrow-red); }
+      .memfwd { fill: none; stroke: #e67800; stroke-width: 4; marker-end: url(#arrow-orange); }
+      .wbfwd { fill: none; stroke: #7137b8; stroke-width: 4; marker-end: url(#arrow-purple); }
+      .bypass { fill: none; stroke: #148a3b; stroke-width: 4; marker-end: url(#arrow-green); }
+      .stall { fill: none; stroke: #d62828; stroke-width: 3.5; marker-end: url(#arrow-red); }
+      .select { fill: none; stroke: #1769c2; stroke-width: 3; marker-end: url(#arrow-blue); }
+    </style>
+    <marker id="arrow-black" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#172033"/></marker>
+    <marker id="arrow-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#1769c2"/></marker>
+    <marker id="arrow-red" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#d62828"/></marker>
+    <marker id="arrow-orange" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#e67800"/></marker>
+    <marker id="arrow-purple" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#7137b8"/></marker>
+    <marker id="arrow-green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#148a3b"/></marker>
+  </defs>
+
+  <rect width="2400" height="1350" fill="#ffffff"/>
+  <text x="1200" y="54" class="title" text-anchor="middle">RV32I Five-Stage Pipelined CPU Core Datapath</text>
+  <rect x="160" y="80" width="2020" height="980" fill="#ffffff" stroke="#172033" stroke-width="3" rx="12"/>
+  <text x="180" y="113" class="core-label">riscv_cpu core</text>
+
+  <!-- Stage backgrounds -->
+  <rect x="190" y="165" width="310" height="650" fill="#e5f2ff" class="stage"/>
+  <rect x="590" y="165" width="310" height="650" fill="#e8f8e8" class="stage"/>
+  <rect x="990" y="165" width="460" height="650" fill="#fff4d8" class="stage"/>
+  <rect x="1540" y="165" width="270" height="650" fill="#ffe7e7" class="stage"/>
+  <rect x="1900" y="165" width="260" height="650" fill="#eeeeff" class="stage"/>
+  <text x="345" y="205" class="stage-title" text-anchor="middle">IF</text>
+  <text x="745" y="205" class="stage-title" text-anchor="middle">ID</text>
+  <text x="1220" y="205" class="stage-title" text-anchor="middle">EX</text>
+  <text x="1675" y="205" class="stage-title" text-anchor="middle">MEM</text>
+  <text x="2030" y="205" class="stage-title" text-anchor="middle">WB</text>
+
+  <!-- Pipeline register bars -->
+  <g>
+    <rect x="510" y="165" width="70" height="650" class="reg"/>
+    <text x="545" y="205" class="block-title">IF/ID</text>
+    <rect x="522" y="220" width="46" height="34" class="block"/>
+    <text x="545" y="243" class="tiny" text-anchor="middle">valid</text>
+    <text x="545" y="315" class="tiny" text-anchor="middle">instr</text>
+    <text x="545" y="350" class="tiny" text-anchor="middle">PC</text>
+    <text x="545" y="385" class="tiny" text-anchor="middle">PC+4</text>
+    <text x="545" y="420" class="tiny" text-anchor="middle">predict</text>
+  </g>
+  <g>
+    <rect x="910" y="165" width="70" height="650" class="reg"/>
+    <text x="945" y="205" class="block-title">ID/EX</text>
+    <rect x="922" y="220" width="46" height="34" class="block"/>
+    <text x="945" y="243" class="tiny" text-anchor="middle">valid</text>
+    <text x="945" y="315" class="tiny" text-anchor="middle">PC</text>
+    <text x="945" y="350" class="tiny" text-anchor="middle">rs1/rs2</text>
+    <text x="945" y="385" class="tiny" text-anchor="middle">imm/rd</text>
+    <text x="945" y="420" class="tiny" text-anchor="middle">control</text>
+    <text x="945" y="455" class="tiny" text-anchor="middle">predict</text>
+    <text x="945" y="490" class="tiny" text-anchor="middle">fwd sel</text>
+  </g>
+  <g>
+    <rect x="1460" y="165" width="70" height="650" class="reg"/>
+    <text x="1495" y="205" class="block-title">EX/MEM</text>
+    <rect x="1472" y="220" width="46" height="34" class="block"/>
+    <text x="1495" y="243" class="tiny" text-anchor="middle">valid</text>
+    <text x="1495" y="315" class="tiny" text-anchor="middle">ALU</text>
+    <text x="1495" y="350" class="tiny" text-anchor="middle">store</text>
+    <text x="1495" y="385" class="tiny" text-anchor="middle">rd/ctrl</text>
+    <text x="1495" y="420" class="tiny" text-anchor="middle">fwd data</text>
+    <text x="1495" y="455" class="tiny" text-anchor="middle">redirect</text>
+    <text x="1495" y="490" class="tiny" text-anchor="middle">BP fb</text>
+  </g>
+  <g>
+    <rect x="1820" y="165" width="70" height="650" class="reg"/>
+    <text x="1855" y="205" class="block-title">MEM/WB</text>
+    <rect x="1832" y="220" width="46" height="34" class="block"/>
+    <text x="1855" y="243" class="tiny" text-anchor="middle">valid</text>
+    <text x="1855" y="315" class="tiny" text-anchor="middle">ALU</text>
+    <text x="1855" y="350" class="tiny" text-anchor="middle">PC+4</text>
+    <text x="1855" y="385" class="tiny" text-anchor="middle">rd/wb</text>
+    <text x="1855" y="420" class="tiny" text-anchor="middle">load ctl</text>
+  </g>
+
+  <!-- External memories -->
+  <rect x="18" y="310" width="125" height="175" class="block"/>
+  <text x="80" y="370" class="block-title"><tspan x="80">Instruction</tspan><tspan x="80" dy="25">Memory</tspan></text>
+  <text x="80" y="455" class="tiny" text-anchor="middle">ready / valid</text>
+  <rect x="2220" y="520" width="165" height="185" class="block"/>
+  <text x="2302" y="580" class="block-title"><tspan x="2302">Data Memory</tspan><tspan x="2302" dy="25">/ MMIO</tspan></text>
+  <text x="2302" y="665" class="tiny" text-anchor="middle">1-cycle read</text>
+
+  <!-- IF blocks -->
+  <polygon points="220,245 310,265 310,355 220,375" class="mux"/>
+  <text x="265" y="300" class="block-title"><tspan x="265">Next-PC</tspan><tspan x="265" dy="23">Mux</tspan></text>
+  <rect x="335" y="285" width="120" height="80" class="block"/>
+  <text x="395" y="325" class="block-title"><tspan x="395">PC</tspan><tspan x="395" dy="23">Register</tspan></text>
+  <rect x="390" y="440" width="70" height="65" class="block"/>
+  <text x="425" y="480" class="block-title">+4</text>
+  <rect x="235" y="580" width="190" height="90" class="block"/>
+  <text x="330" y="620" class="block-title">BTB + BHT</text>
+  <text x="330" y="647" class="tiny" text-anchor="middle">8-entry BTB / 32-entry BHT</text>
+  <path d="M310 310 H335" class="main"/>
+  <path d="M395 365 V440" class="main"/>
+  <path d="M335 325 H150 V345 H143" class="main-thin"/>
+  <text x="150" y="317" class="tiny">req addr</text>
+  <path d="M143 405 H510" class="main"/>
+  <text x="156" y="392" class="signal">instruction response</text>
+  <path d="M455 325 H510" class="main"/>
+  <path d="M460 472 H490 V455 H510" class="main"/>
+  <path d="M395 365 V580" class="main-thin"/>
+  <path d="M330 580 V375" class="main"/>
+  <text x="198" y="558" class="bluetext">predicted PC / taken</text>
+  <path d="M190 275 H220" class="main-thin"/>
+  <text x="190" y="238" class="signal">reset_vector</text>
+
+  <!-- ID blocks -->
+  <rect x="625" y="245" width="205" height="90" class="block"/>
+  <text x="728" y="282" class="block-title"><tspan x="728">Decoder +</tspan><tspan x="728" dy="24">Control</tspan></text>
+  <rect x="625" y="390" width="205" height="125" class="block"/>
+  <text x="728" y="438" class="block-title"><tspan x="728">Register</tspan><tspan x="728" dy="24">File</tspan></text>
+  <text x="642" y="480" class="tiny">rs1 / rs2 read</text>
+  <rect x="625" y="575" width="205" height="90" class="block"/>
+  <text x="728" y="613" class="block-title"><tspan x="728">Immediate</tspan><tspan x="728" dy="24">Generator</tspan></text>
+  <path d="M580 305 H625" class="main"/>
+  <path d="M580 405 H610 V440 H625" class="main"/>
+  <path d="M580 405 H600 V620 H625" class="main"/>
+  <path d="M830 290 H910" class="main"/>
+  <text x="850" y="280" class="tiny">control</text>
+  <path d="M830 438 H910" class="main"/>
+  <text x="845" y="427" class="tiny">rs1_data</text>
+  <path d="M830 480 H895 V470 H910" class="main"/>
+  <text x="845" y="500" class="tiny">rs2_data</text>
+  <path d="M830 620 H895 V565 H910" class="main"/>
+  <text x="845" y="610" class="tiny">imm</text>
+
+  <!-- EX blocks -->
+  <polygon points="1015,280 1095,295 1095,365 1015,380" class="mux"/>
+  <text x="1055" y="318" class="block-title"><tspan x="1055">Forward</tspan><tspan x="1055" dy="22">Mux rs1</tspan></text>
+  <polygon points="1015,455 1095,470 1095,540 1015,555" class="mux"/>
+  <text x="1055" y="493" class="block-title"><tspan x="1055">Forward</tspan><tspan x="1055" dy="22">Mux rs2</tspan></text>
+  <polygon points="1125,280 1205,295 1205,365 1125,380" class="mux"/>
+  <text x="1165" y="318" class="block-title"><tspan x="1165">Operand</tspan><tspan x="1165" dy="22">Mux A</tspan></text>
+  <polygon points="1125,455 1205,470 1205,540 1125,555" class="mux"/>
+  <text x="1165" y="493" class="block-title"><tspan x="1165">Operand</tspan><tspan x="1165" dy="22">Mux B</tspan></text>
+  <polygon points="1240,330 1350,360 1350,490 1240,520" class="mux"/>
+  <text x="1295" y="435" class="stage-title" text-anchor="middle">ALU</text>
+  <rect x="1015" y="635" width="120" height="70" class="block"/>
+  <text x="1075" y="678" class="block-title">Comparator</text>
+  <rect x="1160" y="635" width="110" height="70" class="block"/>
+  <text x="1215" y="665" class="block-title"><tspan x="1215">Branch</tspan><tspan x="1215" dy="22">Unit</tspan></text>
+  <rect x="1290" y="615" width="140" height="110" class="block"/>
+  <text x="1360" y="657" class="block-title"><tspan x="1360">Control-Flow</tspan><tspan x="1360" dy="22">Resolver</tspan></text>
+  <text x="1360" y="705" class="tiny" text-anchor="middle">redirect + BTB feedback</text>
+  <path d="M980 320 H1015" class="main"/>
+  <path d="M980 495 H1015" class="main"/>
+  <path d="M1095 330 H1125" class="main"/>
+  <path d="M1095 505 H1125" class="main"/>
+  <path d="M1205 330 H1220 V390 H1240" class="main"/>
+  <path d="M1205 505 H1220 V470 H1240" class="main"/>
+  <path d="M1350 425 H1460" class="main"/>
+  <text x="1370" y="412" class="tiny">alu_result</text>
+  <path d="M1205 330 H1225 V635 H1135" class="main-thin"/>
+  <path d="M1205 505 H1230 V615 H1290" class="main-thin"/>
+  <path d="M1135 670 H1160" class="main"/>
+  <path d="M1270 670 H1290" class="main"/>
+  <path d="M1430 670 H1460" class="main"/>
+
+  <!-- MEM blocks and fixed-latency data interface -->
+  <rect x="1570" y="285" width="190" height="90" class="block"/>
+  <text x="1665" y="323" class="block-title"><tspan x="1665">Store Align</tspan><tspan x="1665" dy="24">+ WSTRB</tspan></text>
+  <rect x="1570" y="475" width="190" height="110" class="block"/>
+  <text x="1665" y="518" class="block-title"><tspan x="1665">Data/MMIO</tspan><tspan x="1665" dy="24">Request</tspan></text>
+  <text x="1665" y="566" class="tiny" text-anchor="middle">valid + write + address</text>
+  <path d="M1530 330 H1570" class="main"/>
+  <path d="M1530 425 H1550 V530 H1570" class="main"/>
+  <path d="M1665 375 V475" class="main"/>
+  <path d="M1760 530 H1795 V790 H2190 V610 H2220" class="main"/>
+  <text x="1840" y="778" class="signal">write request: addr / wdata / wstrb</text>
+  <path d="M1530 430 H1800 V330 H1820" class="main"/>
+
+  <!-- WB blocks -->
+  <rect x="1925" y="285" width="205" height="90" class="block"/>
+  <text x="2028" y="323" class="block-title"><tspan x="2028">Load Align</tspan><tspan x="2028" dy="24">+ Extend</tspan></text>
+  <polygon points="1980,470 2080,490 2080,610 1980,630" class="mux"/>
+  <text x="2030" y="552" class="block-title">WB Mux</text>
+  <rect x="1925" y="680" width="205" height="72" class="block"/>
+  <text x="2028" y="710" class="block-title"><tspan x="2028">WB Forward Mux</tspan><tspan x="2028" dy="22">ALU / PC+4 only</tspan></text>
+  <path d="M1890 330 H1925" class="main"/>
+  <text x="1905" y="272" class="tiny">load metadata</text>
+  <path d="M2220 570 H2150 V330 H2130" class="main"/>
+  <text x="2168" y="505" class="tiny" transform="rotate(-90 2168 505)">read response (1 cycle)</text>
+  <path d="M2028 375 V470" class="main"/>
+  <path d="M1890 520 H1980" class="main"/>
+  <text x="1910" y="510" class="tiny">ALU</text>
+  <path d="M1890 555 H1980" class="main"/>
+  <text x="1910" y="545" class="tiny">PC+4</text>
+  <path d="M2080 550 H2140" class="main"/>
+  <text x="2090" y="538" class="signal">wb_data</text>
+  <path d="M1890 710 H1925" class="main"/>
+
+  <!-- MEM-to-EX forwarding: actual data originates at EX/MEM.forward_data -->
+  <path d="M1495 420 V865 H1000 V505 H1015" class="memfwd"/>
+  <path d="M1000 505 V330 H1015" class="memfwd"/>
+  <text x="1120" y="890" class="orangetext">MEM→EX: EX/MEM.forward_data = ALU or PC+4</text>
+
+  <!-- WB-to-EX forwarding: actual data originates at WB forwarding mux -->
+  <path d="M2028 752 V920 H985 V520 H1015" class="wbfwd"/>
+  <path d="M985 520 V345 H1015" class="wbfwd"/>
+  <text x="1160" y="947" class="purpletext">WB→EX: delayed ALU or PC+4 (load data excluded)</text>
+
+  <!-- WB-to-ID architectural write and same-cycle bypass -->
+  <path d="M2140 550 V985 H755 V515" class="bypass"/>
+  <text x="1110" y="1010" class="greentext">WB→ID bypass and register write: final wb_data</text>
+
+  <!-- Predictor feedback from resolved EX/MEM state -->
+  <path d="M1495 490 V835 H455 V625 H425" class="control"/>
+  <text x="635" y="857" class="bluetext">BTB/BHT feedback: PC, target, actual_taken, valid, type</text>
+
+  <!-- MEM-applied redirect and flush -->
+  <path d="M1775 250 V130 H265 V245" class="redirect"/>
+  <text x="970" y="121" class="redtext">redirect resolved in EX, registered in EX/MEM, applied in MEM</text>
+  <path d="M545 130 V165" class="flush"/>
+  <path d="M945 130 V165" class="flush"/>
+  <path d="M1495 130 V165" class="flush"/>
+  <text x="505" y="151" class="redtext">flush valid</text>
+  <text x="905" y="151" class="redtext">flush valid</text>
+  <text x="1455" y="151" class="redtext">flush valid</text>
+
+  <!-- Hazard unit and control -->
+  <rect x="790" y="1080" width="820" height="145" class="block"/>
+  <text x="1200" y="1125" class="stage-title" text-anchor="middle">Hazard Unit</text>
+  <text x="820" y="1160" class="small">Inputs: ID rs1/rs2 + EX/MEM rd, valid, reg_we, mem_re, uses_rs1/uses_rs2</text>
+  <text x="820" y="1195" class="small">Forwarding comparisons are computed in ID and carried through ID/EX.</text>
+  <path d="M1080 1080 V1045 H980 V490 H945" class="select"/>
+  <text x="990" y="1033" class="bluetext">forward select → ID/EX</text>
+  <path d="M790 1165 H610 V940 H545 V815" class="stall"/>
+  <path d="M610 940 H945 V815" class="stall"/>
+  <text x="190" y="920" class="redtext">2-cycle load-use stall: hold PC + IF/ID; inject bubble into ID/EX</text>
+  <rect x="790" y="1250" width="820" height="55" fill="#fff2f2" stroke="#d62828" stroke-width="2" rx="8"/>
+  <text x="1200" y="1285" class="redtext" text-anchor="middle">Load data is not forwarded to EX; a dependent instruction stalls for two cycles.</text>
+
+  <!-- Legend -->
+  <rect x="1640" y="1080" width="520" height="225" fill="#ffffff" stroke="#526174" stroke-width="2" rx="9"/>
+  <text x="1665" y="1115" class="block-title" text-anchor="start">Legend</text>
+  <line x1="1670" y1="1145" x2="1760" y2="1145" stroke="#172033" stroke-width="4"/>
+  <text x="1780" y="1152" class="small">Main datapath</text>
+  <line x1="1670" y1="1180" x2="1760" y2="1180" stroke="#1769c2" stroke-width="4"/>
+  <text x="1780" y="1187" class="small">Control / predictor feedback</text>
+  <line x1="1670" y1="1215" x2="1760" y2="1215" stroke="#e67800" stroke-width="4"/>
+  <line x1="1670" y1="1230" x2="1760" y2="1230" stroke="#7137b8" stroke-width="4"/>
+  <line x1="1670" y1="1245" x2="1760" y2="1245" stroke="#148a3b" stroke-width="4"/>
+  <text x="1780" y="1235" class="small">Forwarding / bypass data</text>
+  <line x1="1670" y1="1280" x2="1760" y2="1280" stroke="#d62828" stroke-width="4"/>
+  <text x="1780" y="1287" class="small">Redirect / flush / stall</text>
+</svg>

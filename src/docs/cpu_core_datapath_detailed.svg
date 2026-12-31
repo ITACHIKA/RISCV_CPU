@@ -1,0 +1,395 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4800" height="2700" viewBox="0 0 4800 2700" preserveAspectRatio="xMidYMid meet">
+  <title>Detailed RV32I five-stage pipelined CPU core datapath</title>
+  <desc>Detailed data, control, forwarding, hazard, prediction, redirect, and memory paths derived from the current SystemVerilog implementation.</desc>
+  <defs>
+    <style>
+      .canvas { fill:#fbfcfe; }
+      .core { fill:#fff; stroke:#182235; stroke-width:5; }
+      .stage { stroke:#637083; stroke-width:3; rx:18; }
+      .if-fill { fill:#e7f2ff; } .id-fill { fill:#eaf8e9; } .ex-fill { fill:#fff4d8; }
+      .mem-fill { fill:#ffeaea; } .wb-fill { fill:#eeeeff; } .reg-fill { fill:#edf0f4; }
+      .block { fill:#edf6fc; stroke:#355c79; stroke-width:3; rx:14; }
+      .block-soft { fill:#f6f8fb; stroke:#637083; stroke-width:2.5; rx:12; }
+      .panel { fill:#fff; stroke:#637083; stroke-width:3; rx:18; }
+      .mux { fill:#edf6fc; stroke:#355c79; stroke-width:3; }
+      .title { font:700 64px Arial,sans-serif; fill:#182235; }
+      .subtitle { font:400 27px Arial,sans-serif; fill:#526174; }
+      .stage-title { font:700 46px Arial,sans-serif; fill:#182235; }
+      .block-title { font:700 29px Arial,sans-serif; fill:#182235; text-anchor:middle; }
+      .section-title { font:700 34px Arial,sans-serif; fill:#182235; }
+      .label { font:700 25px Arial,sans-serif; fill:#182235; }
+      .small { font:400 23px Arial,sans-serif; fill:#182235; }
+      .tiny { font:400 20px Arial,sans-serif; fill:#28364b; }
+      .mono { font:400 21px Consolas,monospace; fill:#28364b; }
+      .reg-head { font:700 27px Arial,sans-serif; fill:#182235; text-anchor:middle; }
+      .reg-field { font:400 19px Consolas,monospace; fill:#28364b; text-anchor:middle; }
+      .blue { fill:#1769c2; } .red { fill:#d62828; } .orange { fill:#d96b00; }
+      .purple { fill:#7137b8; } .green { fill:#11823b; }
+      .main { fill:none; stroke:#182235; stroke-width:5; marker-end:url(#a-black); }
+      .main2 { fill:none; stroke:#182235; stroke-width:3.5; marker-end:url(#a-black); }
+      .control { fill:none; stroke:#1769c2; stroke-width:5; marker-end:url(#a-blue); }
+      .redirect { fill:none; stroke:#d62828; stroke-width:6; marker-end:url(#a-red); }
+      .flush { fill:none; stroke:#d62828; stroke-width:4; stroke-dasharray:16 12; marker-end:url(#a-red); }
+      .mempath { fill:none; stroke:#d96b00; stroke-width:5; marker-end:url(#a-orange); }
+      .memfwd { fill:none; stroke:#d96b00; stroke-width:6; marker-end:url(#a-orange); }
+      .wbfwd { fill:none; stroke:#7137b8; stroke-width:6; marker-end:url(#a-purple); }
+      .bypass { fill:none; stroke:#11823b; stroke-width:6; marker-end:url(#a-green); }
+      .dash { fill:none; stroke:#526174; stroke-width:3; stroke-dasharray:12 10; marker-end:url(#a-black); }
+      .divider { stroke:#a4adba; stroke-width:2; }
+    </style>
+    <marker id="a-black" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#182235"/></marker>
+    <marker id="a-blue" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1769c2"/></marker>
+    <marker id="a-red" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d62828"/></marker>
+    <marker id="a-orange" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#d96b00"/></marker>
+    <marker id="a-purple" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7137b8"/></marker>
+    <marker id="a-green" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#11823b"/></marker>
+  </defs>
+
+  <rect width="4800" height="2700" class="canvas"/>
+  <text x="2400" y="82" class="title" text-anchor="middle">RV32I Five-Stage Pipelined CPU — Detailed Datapath</text>
+  <text x="2400" y="125" class="subtitle" text-anchor="middle">Current RTL: synchronous memories · BTB + BHT prediction · registered MEM redirect · ID-computed forwarding selects · two-cycle load-use stall</text>
+
+  <rect x="205" y="165" width="4390" height="1715" class="core" rx="22"/>
+  <text x="235" y="215" class="label">riscv_cpu core</text>
+
+  <!-- Five stages and four boundary-register columns -->
+  <rect x="255" y="270" width="570" height="1090" class="stage if-fill"/>
+  <rect x="845" y="270" width="180" height="1090" class="stage reg-fill"/>
+  <rect x="1045" y="270" width="650" height="1090" class="stage id-fill"/>
+  <rect x="1715" y="270" width="210" height="1090" class="stage reg-fill"/>
+  <rect x="1945" y="270" width="1040" height="1090" class="stage ex-fill"/>
+  <rect x="3005" y="270" width="210" height="1090" class="stage reg-fill"/>
+  <rect x="3235" y="270" width="555" height="1090" class="stage mem-fill"/>
+  <rect x="3810" y="270" width="200" height="1090" class="stage reg-fill"/>
+  <rect x="4030" y="270" width="515" height="1090" class="stage wb-fill"/>
+  <text x="540" y="330" class="stage-title" text-anchor="middle">IF</text>
+  <text x="1370" y="330" class="stage-title" text-anchor="middle">ID</text>
+  <text x="2465" y="330" class="stage-title" text-anchor="middle">EX</text>
+  <text x="3510" y="330" class="stage-title" text-anchor="middle">MEM</text>
+  <text x="4290" y="330" class="stage-title" text-anchor="middle">WB</text>
+
+  <!-- External instruction interface -->
+  <rect x="18" y="505" width="170" height="360" class="block"/>
+  <text x="103" y="585" class="block-title"><tspan x="103">Instruction</tspan><tspan x="103" dy="34">Memory</tspan><tspan x="103" dy="34">Port A</tspan></text>
+  <text x="103" y="748" class="tiny" text-anchor="middle">32 KiB BRAM</text>
+  <text x="103" y="782" class="tiny" text-anchor="middle">1-cycle read</text>
+  <text x="103" y="816" class="tiny" text-anchor="middle">ready / valid</text>
+
+  <!-- IF datapath -->
+  <polygon points="290,420 420,445 420,585 290,610" class="mux"/>
+  <text x="355" y="492" class="block-title"><tspan x="355">Fetch-PC</tspan><tspan x="355" dy="34">Select</tspan></text>
+  <text x="355" y="565" class="tiny" text-anchor="middle">current / redirect</text>
+  <rect x="470" y="450" width="185" height="120" class="block"/>
+  <text x="562" y="503" class="block-title"><tspan x="562">PC</tspan><tspan x="562" dy="34">Register</tspan></text>
+  <text x="562" y="552" class="tiny" text-anchor="middle">enable=req_fire</text>
+  <rect x="690" y="465" width="95" height="88" class="block"/>
+  <text x="737" y="520" class="block-title">+4</text>
+  <rect x="295" y="695" width="490" height="230" class="block"/>
+  <text x="540" y="742" class="block-title">Branch Predictor</text>
+  <rect x="325" y="775" width="205" height="105" class="block-soft"/>
+  <text x="427" y="815" class="label" text-anchor="middle">BTB</text>
+  <text x="427" y="850" class="tiny" text-anchor="middle">8 entries · tag [14:5]</text>
+  <rect x="550" y="775" width="205" height="105" class="block-soft"/>
+  <text x="652" y="815" class="label" text-anchor="middle">BHT</text>
+  <text x="652" y="850" class="tiny" text-anchor="middle">32 × 2-bit counters</text>
+  <rect x="340" y="1010" width="400" height="150" class="block"/>
+  <text x="540" y="1055" class="block-title">IMEM Handshake</text>
+  <text x="370" y="1095" class="tiny">req_valid = !stall || redirect</text>
+  <text x="370" y="1127" class="tiny">resp_ready = !stall</text>
+  <text x="370" y="1159" class="tiny">flush = redirect_request_mem</text>
+  <path d="M188 560H290" class="main"/>
+  <text x="205" y="548" class="tiny">resp_data</text>
+  <path d="M420 510H470" class="main"/>
+  <path d="M655 510H690" class="main2"/>
+  <path d="M562 570V695" class="main2"/>
+  <path d="M540 695V610H420" class="control"/>
+  <text x="438" y="650" class="tiny blue">predicted_pc</text>
+  <path d="M470 535H235V680H188" class="main2"/>
+  <text x="205" y="665" class="tiny">req_addr</text>
+  <path d="M785 510H845" class="main"/>
+  <text x="792" y="495" class="tiny">PC+4</text>
+  <path d="M188 625H825V590H845" class="main"/>
+  <text x="205" y="613" class="tiny">instruction response</text>
+  <path d="M785 820H825V805H845" class="control"/>
+  <text x="660" y="950" class="tiny blue">predicted_pc / predicted_taken</text>
+  <path d="M540 925V1010" class="control"/>
+
+  <!-- IF/ID register -->
+  <text x="935" y="320" class="reg-head">IF/ID</text>
+  <rect x="872" y="350" width="126" height="45" class="block"/>
+  <text x="935" y="381" class="label" text-anchor="middle">valid</text>
+  <line x1="865" y1="420" x2="1005" y2="420" class="divider"/>
+  <text x="935" y="462" class="reg-field">pc[31:0]</text>
+  <text x="935" y="500" class="reg-field">pcplus4</text>
+  <text x="935" y="538" class="reg-field">instruction</text>
+  <text x="935" y="576" class="reg-field">predicted_pc</text>
+  <text x="935" y="614" class="reg-field">predicted_taken</text>
+
+  <!-- ID stage -->
+  <rect x="1090" y="395" width="255" height="155" class="block"/>
+  <text x="1218" y="450" class="block-title">Decoder</text>
+  <text x="1120" y="492" class="tiny">opcode · funct3 · funct7</text>
+  <text x="1120" y="526" class="tiny">rs1 · rs2 · rd · imm_type</text>
+  <rect x="1390" y="395" width="260" height="250" class="block"/>
+  <text x="1520" y="440" class="block-title">Control</text>
+  <text x="1418" y="480" class="tiny">alu_op · src_a · src_b</text>
+  <text x="1418" y="514" class="tiny">reg_we · mem_re · mem_we</text>
+  <text x="1418" y="548" class="tiny">memsize · memsign</text>
+  <text x="1418" y="582" class="tiny">wb_sel · pc_sel</text>
+  <text x="1418" y="616" class="tiny">uses_rs1 · uses_rs2</text>
+  <rect x="1090" y="710" width="330" height="220" class="block"/>
+  <text x="1255" y="760" class="block-title">Register File</text>
+  <text x="1120" y="805" class="tiny">2 asynchronous read ports</text>
+  <text x="1120" y="839" class="tiny">1 synchronous WB write port</text>
+  <text x="1120" y="873" class="tiny">same-cycle WB→ID bypass</text>
+  <text x="1120" y="907" class="tiny">x0 remains constant zero</text>
+  <rect x="1460" y="735" width="190" height="150" class="block"/>
+  <text x="1555" y="790" class="block-title"><tspan x="1555">Immediate</tspan><tspan x="1555" dy="34">Generator</tspan></text>
+  <text x="1555" y="860" class="tiny" text-anchor="middle">I/S/B/U/J</text>
+  <path d="M1025 500H1090" class="main"/>
+  <path d="M1345 470H1390" class="main2"/>
+  <path d="M1025 535H1060V800H1090" class="main2"/>
+  <path d="M1025 535H1435V810H1460" class="main2"/>
+  <path d="M1420 800H1715" class="main"/>
+  <text x="1450" y="787" class="tiny">rs1_data / rs2_data</text>
+  <path d="M1650 810H1690V850H1715" class="main"/>
+  <text x="1640" y="870" class="tiny">imm</text>
+  <path d="M1650 520H1690V610H1715" class="control"/>
+  <text x="1600" y="595" class="tiny blue">decoded controls</text>
+
+  <!-- ID/EX register -->
+  <text x="1820" y="320" class="reg-head">ID/EX</text>
+  <rect x="1755" y="350" width="130" height="45" class="block"/>
+  <text x="1820" y="381" class="label" text-anchor="middle">valid</text>
+  <line x1="1740" y1="420" x2="1900" y2="420" class="divider"/>
+  <text x="1820" y="455" class="reg-field">pc / pcplus4</text>
+  <text x="1820" y="489" class="reg-field">rs1_data</text>
+  <text x="1820" y="523" class="reg-field">rs2_data</text>
+  <text x="1820" y="557" class="reg-field">rs1 / rs2 / rd</text>
+  <text x="1820" y="591" class="reg-field">imm / funct3</text>
+  <text x="1820" y="625" class="reg-field">uses_rs1/rs2</text>
+  <text x="1820" y="659" class="reg-field">alu src / alu_op</text>
+  <text x="1820" y="693" class="reg-field">reg/mem controls</text>
+  <text x="1820" y="727" class="reg-field">size / sign</text>
+  <text x="1820" y="761" class="reg-field">wb_sel / pc_sel</text>
+  <text x="1820" y="795" class="reg-field">predicted_pc</text>
+  <text x="1820" y="829" class="reg-field">predicted_taken</text>
+  <text x="1820" y="863" class="reg-field">fwd_sel rs1/rs2</text>
+
+  <!-- EX stage -->
+  <polygon points="1985,435 2110,455 2110,565 1985,585" class="mux"/>
+  <text x="2048" y="493" class="block-title"><tspan x="2048">RS1</tspan><tspan x="2048" dy="33">Forward</tspan></text>
+  <polygon points="1985,690 2110,710 2110,820 1985,840" class="mux"/>
+  <text x="2048" y="748" class="block-title"><tspan x="2048">RS2</tspan><tspan x="2048" dy="33">Forward</tspan></text>
+  <polygon points="2160,435 2290,455 2290,565 2160,585" class="mux"/>
+  <text x="2225" y="493" class="block-title"><tspan x="2225">ALU-A</tspan><tspan x="2225" dy="33">RS1 / PC</tspan></text>
+  <polygon points="2160,690 2290,710 2290,820 2160,840" class="mux"/>
+  <text x="2225" y="748" class="block-title"><tspan x="2225">ALU-B</tspan><tspan x="2225" dy="33">RS2 / IMM</tspan></text>
+  <polygon points="2370,500 2560,545 2560,740 2370,785" class="mux"/>
+  <text x="2465" y="660" class="stage-title" text-anchor="middle">ALU</text>
+  <text x="2465" y="710" class="tiny" text-anchor="middle">RV32I integer ops</text>
+  <rect x="2010" y="945" width="230" height="125" class="block"/>
+  <text x="2125" y="990" class="block-title">Comparator</text>
+  <text x="2125" y="1030" class="tiny" text-anchor="middle">eq · signed&lt; · unsigned&lt;</text>
+  <rect x="2285" y="945" width="190" height="125" class="block"/>
+  <text x="2380" y="990" class="block-title">Branch Unit</text>
+  <text x="2380" y="1030" class="tiny" text-anchor="middle">BEQ/BNE/BLT/BGE</text>
+  <rect x="2520" y="905" width="410" height="205" class="block"/>
+  <text x="2725" y="955" class="block-title">Control-Flow Resolver</text>
+  <text x="2550" y="999" class="tiny">actual next PC · actual_taken</text>
+  <text x="2550" y="1033" class="tiny">mispredict redirect request</text>
+  <text x="2550" y="1067" class="tiny">BTB target / type / update_valid</text>
+  <path d="M1925 500H1985" class="main"/>
+  <path d="M1925 755H1985" class="main"/>
+  <path d="M2110 510H2160" class="main"/>
+  <path d="M2110 765H2160" class="main"/>
+  <path d="M2290 510H2335V585H2370" class="main"/>
+  <path d="M2290 765H2335V700H2370" class="main"/>
+  <path d="M2560 640H3005" class="main"/>
+  <text x="2620" y="625" class="tiny">alu_result</text>
+  <path d="M2290 510H2325V945H2240" class="main2"/>
+  <path d="M2290 765H2500V980H2520" class="main2"/>
+  <path d="M2240 1005H2285" class="main"/>
+  <path d="M2475 1005H2520" class="main"/>
+  <path d="M2930 1005H3005" class="main"/>
+  <text x="2880" y="990" class="tiny">redirect + BP feedback</text>
+
+  <!-- EX/MEM register -->
+  <text x="3110" y="320" class="reg-head">EX/MEM</text>
+  <rect x="3045" y="350" width="130" height="45" class="block"/>
+  <text x="3110" y="381" class="label" text-anchor="middle">valid</text>
+  <line x1="3030" y1="420" x2="3190" y2="420" class="divider"/>
+  <text x="3110" y="455" class="reg-field">pc / pcplus4</text>
+  <text x="3110" y="489" class="reg-field">alu_result</text>
+  <text x="3110" y="523" class="reg-field">rs2_data</text>
+  <text x="3110" y="557" class="reg-field">rs1/rs2/rd</text>
+  <text x="3110" y="591" class="reg-field">reg_we / mem r/w</text>
+  <text x="3110" y="625" class="reg-field">size/sign/wb_sel</text>
+  <text x="3110" y="659" class="reg-field">forward_data</text>
+  <text x="3110" y="693" class="reg-field">predicted_pc</text>
+  <text x="3110" y="727" class="reg-field">pred/actual taken</text>
+  <text x="3110" y="761" class="reg-field">redirect req/pc</text>
+  <text x="3110" y="795" class="reg-field">btb target/type</text>
+  <text x="3110" y="829" class="reg-field">btb update_valid</text>
+
+  <!-- MEM stage -->
+  <rect x="3280" y="430" width="465" height="180" class="block"/>
+  <text x="3512" y="480" class="block-title">LSU — Store Align</text>
+  <text x="3310" y="525" class="tiny">SB/SH/SW lane placement</text>
+  <text x="3310" y="559" class="tiny">wstrb[3:0] + aligned wdata</text>
+  <text x="3310" y="593" class="tiny">load/store misalignment flags</text>
+  <rect x="3280" y="700" width="465" height="230" class="block"/>
+  <text x="3512" y="750" class="block-title">Data Request Interface</text>
+  <text x="3310" y="795" class="tiny">valid = (mem_re || mem_we) &amp; valid</text>
+  <text x="3310" y="829" class="tiny">write = mem_we &amp; valid</text>
+  <text x="3310" y="863" class="tiny">addr = alu_result</text>
+  <text x="3310" y="897" class="tiny">wdata + wstrb from LSU</text>
+  <rect x="3280" y="1015" width="465" height="150" class="block"/>
+  <text x="3512" y="1063" class="block-title">MEM Control Outputs</text>
+  <text x="3310" y="1107" class="tiny">redirect_request_mem = registered EX result</text>
+  <text x="3310" y="1141" class="tiny">wb_forward_valid: ALU/PC only, not load</text>
+  <path d="M3215 520H3280" class="main"/>
+  <path d="M3512 610V700" class="main"/>
+  <path d="M3745 815H3810" class="main"/>
+  <text x="3680" y="800" class="tiny">metadata</text>
+
+  <!-- MEM/WB register -->
+  <text x="3910" y="320" class="reg-head">MEM/WB</text>
+  <rect x="3847" y="350" width="126" height="45" class="block"/>
+  <text x="3910" y="381" class="label" text-anchor="middle">valid</text>
+  <line x1="3830" y1="420" x2="3990" y2="420" class="divider"/>
+  <text x="3910" y="455" class="reg-field">pcplus4</text>
+  <text x="3910" y="489" class="reg-field">alu_result</text>
+  <text x="3910" y="523" class="reg-field">rs2_data</text>
+  <text x="3910" y="557" class="reg-field">rd</text>
+  <text x="3910" y="591" class="reg-field">memsize/sign</text>
+  <text x="3910" y="625" class="reg-field">mmio_rden</text>
+  <text x="3910" y="659" class="reg-field">reg_we</text>
+  <text x="3910" y="693" class="reg-field">wb_sel</text>
+
+  <!-- WB stage -->
+  <rect x="4070" y="430" width="430" height="185" class="block"/>
+  <text x="4285" y="480" class="block-title">LSU — Load Align/Extend</text>
+  <text x="4100" y="525" class="tiny">select byte/half using addr[1:0]</text>
+  <text x="4100" y="559" class="tiny">LB/LH sign extend · LBU/LHU zero extend</text>
+  <text x="4100" y="593" class="tiny">LW passes raw 32-bit response</text>
+  <polygon points="4160,720 4350,750 4350,930 4160,960" class="mux"/>
+  <text x="4255" y="820" class="block-title">WB Mux</text>
+  <text x="4255" y="860" class="tiny" text-anchor="middle">ALU / MEM / PC+4</text>
+  <rect x="4070" y="1040" width="430" height="130" class="block"/>
+  <text x="4285" y="1085" class="block-title">Dedicated WB Forward Mux</text>
+  <text x="4285" y="1127" class="tiny" text-anchor="middle">ALU / PC+4 only; load excluded</text>
+  <path d="M4010 500H4070" class="main"/>
+  <path d="M4285 615V720" class="main"/>
+  <path d="M4010 800H4160" class="main"/>
+  <path d="M4010 860H4160" class="main"/>
+  <path d="M4350 840H4545" class="main"/>
+  <text x="4380" y="825" class="label">wb_data</text>
+  <path d="M4010 1100H4070" class="main"/>
+
+  <!-- External data response path -->
+  <rect x="4620" y="545" width="165" height="410" class="block"/>
+  <text x="4702" y="625" class="block-title"><tspan x="4702">SoC Data</tspan><tspan x="4702" dy="34">Memory /</tspan><tspan x="4702" dy="34">MMIO</tspan></text>
+  <text x="4702" y="785" class="tiny" text-anchor="middle">IMEM-B</text>
+  <text x="4702" y="817" class="tiny" text-anchor="middle">DMEM</text>
+  <text x="4702" y="849" class="tiny" text-anchor="middle">GPIO/UART</text>
+  <text x="4702" y="881" class="tiny" text-anchor="middle">Timer/SysCtrl</text>
+  <text x="4702" y="925" class="tiny" text-anchor="middle">1-cycle rdata</text>
+  <path d="M3745 840H4580V720H4620" class="mempath"/>
+  <text x="4050" y="1225" class="label orange">request: valid · write · addr · wdata · wstrb</text>
+  <path d="M4620 900H4570V520H4500" class="mempath"/>
+  <text x="4552" y="700" class="tiny orange" transform="rotate(-90 4552 700)">data_resp_rdata_wb</text>
+
+  <!-- Long feedback paths -->
+  <path d="M3110 659V1435H1965V520H1985" class="memfwd"/>
+  <path d="M1965 520V775H1985" class="memfwd"/>
+  <text x="2280" y="1472" class="label orange">MEM→EX: EX/MEM.forward_data = ALU result or PC+4</text>
+  <path d="M4285 1170V1515H1945V545H1985" class="wbfwd"/>
+  <path d="M1945 545V800H1985" class="wbfwd"/>
+  <text x="2290" y="1552" class="label purple">WB→EX: delayed ALU/PC+4 forwarding data; load data is deliberately excluded</text>
+  <path d="M4545 840V1600H1255V930" class="bypass"/>
+  <text x="2230" y="1637" class="label green">WB→ID: architectural register write + same-cycle bypass using final wb_data</text>
+  <path d="M3110 810V1675H540V925" class="control"/>
+  <text x="1060" y="1712" class="label blue">Predictor feedback: branch PC · actual target · actual_taken · valid · type</text>
+  <path d="M3512 1165V238H355V420" class="redirect"/>
+  <text x="1880" y="225" class="label red">Redirect is resolved in EX, registered through EX/MEM, and applied in MEM; redirected IMEM request starts immediately</text>
+  <path d="M935 238V270" class="flush"/>
+  <path d="M1820 238V270" class="flush"/>
+  <path d="M3110 238V270" class="flush"/>
+  <text x="875" y="256" class="tiny red">flush valid</text>
+  <text x="1760" y="256" class="tiny red">flush valid</text>
+  <text x="3050" y="256" class="tiny red">flush valid</text>
+
+  <!-- Detailed lower panels -->
+  <rect x="205" y="1940" width="1370" height="650" class="panel"/>
+  <text x="245" y="1998" class="section-title">Branch prediction and recovery</text>
+  <line x1="245" y1="2020" x2="1535" y2="2020" class="divider"/>
+  <text x="260" y="2070" class="label">Prediction query in IF</text>
+  <text x="280" y="2112" class="mono">BTB index = PC[4:2]   tag = PC[14:5]</text>
+  <text x="280" y="2148" class="mono">BHT index = PC[6:2]   taken = counter[1]</text>
+  <text x="280" y="2184" class="tiny">BTB miss or conditional not-taken → PC+4</text>
+  <text x="280" y="2220" class="tiny">BTB hit + JAL → target; conditional → BHT decision</text>
+  <text x="260" y="2275" class="label">Training from registered MEM feedback</text>
+  <text x="280" y="2317" class="tiny">BTB allocates JAL, or a taken conditional branch.</text>
+  <text x="280" y="2353" class="tiny">BHT conditional update: saturating 00 ↔ 01 ↔ 10 ↔ 11.</text>
+  <text x="280" y="2389" class="tiny">JALR is always redirected and is not currently stored in the BTB.</text>
+  <text x="260" y="2444" class="label">Recovery</text>
+  <text x="280" y="2486" class="tiny">Direction mismatch creates redirect in EX; request/PC are registered.</text>
+  <text x="280" y="2522" class="tiny">MEM applies redirect, flushes IF/ID + ID/EX + EX/MEM, and flushes IMEM response state.</text>
+
+  <rect x="1605" y="1940" width="1550" height="650" class="panel"/>
+  <text x="1645" y="1998" class="section-title">Hazard unit and pipeline-register priority</text>
+  <line x1="1645" y1="2020" x2="3115" y2="2020" class="divider"/>
+  <text x="1660" y="2070" class="label">Forwarding comparisons are computed in ID</text>
+  <text x="1680" y="2112" class="tiny">ID rs1/rs2 are compared against the instruction currently in EX and MEM.</text>
+  <text x="1680" y="2148" class="tiny">Selections are stored in ID/EX, then applied by the two EX forwarding muxes.</text>
+  <text x="1680" y="2184" class="tiny">Priority: newer MEM-path result over older WB-path result; x0 never forwards.</text>
+  <text x="1660" y="2240" class="label">Two-cycle load-use policy</text>
+  <text x="1680" y="2282" class="tiny">Dependent ID instruction stalls while the load is in EX and again while it is in MEM.</text>
+  <text x="1680" y="2318" class="tiny">PC and IF/ID are held; ID/EX receives valid=0. Load reaches WB/register file before use.</text>
+  <text x="1680" y="2354" class="tiny">This removes DMEM → WB align/mux → EX compare/branch from one clock path.</text>
+  <text x="1660" y="2410" class="label">Central pipeline-register next-state priority</text>
+  <text x="1680" y="2452" class="mono">reset  &gt;  redirect flush  &gt;  load-use stall  &gt;  normal advance</text>
+  <text x="1680" y="2494" class="tiny">Redirect invalidates IF/ID, ID/EX, EX/MEM. MEM/WB continues so older work retires.</text>
+  <text x="1680" y="2530" class="tiny">Every boundary register is reset to zero, including valid.</text>
+
+  <rect x="3185" y="1940" width="1410" height="650" class="panel"/>
+  <text x="3225" y="1998" class="section-title">Memory, LSU, and writeback timing</text>
+  <line x1="3225" y1="2020" x2="4555" y2="2020" class="divider"/>
+  <text x="3240" y="2070" class="label">Instruction side</text>
+  <text x="3260" y="2112" class="tiny">Port A uses req_valid/req_ready and resp_valid/resp_ready.</text>
+  <text x="3260" y="2148" class="tiny">Accepted fetch PC and prediction metadata are delayed one cycle with BRAM response.</text>
+  <text x="3260" y="2184" class="tiny">Redirect may issue its corrected fetch in the same cycle as flush.</text>
+  <text x="3240" y="2240" class="label">Data side</text>
+  <text x="3260" y="2282" class="tiny">MEM emits one request. write=0 means read; no separate rden is required.</text>
+  <text x="3260" y="2318" class="tiny">Address resolver selects IMEM-B, DMEM, GPIO, UART, timer, or system control.</text>
+  <text x="3260" y="2354" class="tiny">Selected read data returns one cycle later directly to WB.</text>
+  <text x="3240" y="2410" class="label">Writeback</text>
+  <text x="3260" y="2452" class="tiny">Load LSU performs byte/half selection and sign/zero extension.</text>
+  <text x="3260" y="2488" class="tiny">WB mux chooses ALU, load data, or PC+4; rd_we requires valid and reg_we.</text>
+  <text x="3260" y="2524" class="tiny">Separate WB forwarding mux excludes loads because the pipeline already stalled twice.</text>
+
+  <!-- Legend -->
+  <rect x="3480" y="1410" width="1065" height="430" class="panel"/>
+  <text x="3520" y="1465" class="section-title">Signal-path legend</text>
+  <line x1="3530" y1="1515" x2="3690" y2="1515" stroke="#182235" stroke-width="6"/>
+  <text x="3720" y="1525" class="small">Main datapath</text>
+  <line x1="3530" y1="1570" x2="3690" y2="1570" stroke="#1769c2" stroke-width="6"/>
+  <text x="3720" y="1580" class="small">Prediction / control feedback</text>
+  <line x1="3530" y1="1625" x2="3690" y2="1625" stroke="#d96b00" stroke-width="6"/>
+  <text x="3720" y="1635" class="small">Memory request or MEM→EX forwarding</text>
+  <line x1="3530" y1="1680" x2="3690" y2="1680" stroke="#7137b8" stroke-width="6"/>
+  <text x="3720" y="1690" class="small">WB→EX forwarding</text>
+  <line x1="3530" y1="1735" x2="3690" y2="1735" stroke="#11823b" stroke-width="6"/>
+  <text x="3720" y="1745" class="small">WB→ID register write / bypass</text>
+  <line x1="3530" y1="1790" x2="3690" y2="1790" stroke="#d62828" stroke-width="6"/>
+  <text x="3720" y="1800" class="small">Redirect / flush / stall</text>
+
+  <!-- Hazard block and direct control arrows -->
+  <rect x="1160" y="1760" width="1750" height="95" class="block"/>
+  <text x="2035" y="1805" class="block-title">Hazard Unit</text>
+  <text x="2035" y="1838" class="tiny" text-anchor="middle">ID-stage comparisons → fwd_sel in ID/EX · load-use stall → hold PC/IF-ID and inject ID/EX bubble</text>
+  <path d="M1820 1760V1360" class="control"/>
+  <path d="M1160 1808H935V1360" class="redirect"/>
+  <path d="M935 1808H562V570" class="redirect"/>
+</svg>

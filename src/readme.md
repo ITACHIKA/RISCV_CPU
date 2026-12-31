@@ -48,6 +48,12 @@ cmod_a7_top
 
 The CPU core exposes instruction and data interfaces. Memory storage, address decoding, and peripherals are SoC-level components rather than pipeline internals. The board wrapper provides clock generation, reset release, pin mapping, and asynchronous-input synchronization.
 
+## CPU Datapath Diagram
+
+![Detailed RV32I five-stage pipelined CPU core datapath](docs/cpu_core_datapath_detailed.png)
+
+The full-resolution editable vector source is available at [`docs/cpu_core_datapath_detailed.svg`](docs/cpu_core_datapath_detailed.svg). It includes all pipeline-register fields, stage-local modules, IMEM and data-memory timing, predictor indexing and training, forwarding paths, the two-cycle load-use policy, and redirect/flush priority. A compact overview remains available as [`docs/cpu_core_datapath.svg`](docs/cpu_core_datapath.svg).
+
 ## CPU Pipeline
 
 ### IF: Instruction Fetch
@@ -611,4 +617,3 @@ src/
 ```
 
 After moving RTL files, update the Vivado project's explicit source paths and reset synthesis/implementation runs. Vivado does not automatically follow filesystem moves.
-

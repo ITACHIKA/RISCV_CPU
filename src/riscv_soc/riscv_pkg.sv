@@ -73,6 +73,12 @@ package riscv_pkg;
         RS_FORWARD_WB
     } rs_forward_mux_sel_t;
 
+    typedef enum logic [2:0] {
+        MULT_MUL,
+        MULT_MULH,
+        MULT_MULHSU,
+        MULT_MULHU
+    } mult_op_t; // zmmul now, will extend to M later
 
     typedef logic [6:0] opcode_t;
     localparam opcode_t OPCODE_LOAD =  7'b0000011;
@@ -84,6 +90,7 @@ package riscv_pkg;
     localparam opcode_t OPCODE_BRANCH =7'b1100011;
     localparam opcode_t OPCODE_JALR =  7'b1100111;
     localparam opcode_t OPCODE_JAL =   7'b1101111;
+    localparam opcode_t OPCODE_MUL =   7'b0110011;
 
     typedef logic [2:0] funct3_t;
     typedef logic [6:0] funct7_t;
@@ -147,6 +154,18 @@ package riscv_pkg;
     localparam funct7_t F7_SRA = 7'b0100000;
     localparam funct7_t F7_OR  = 7'b0000000;
     localparam funct7_t F7_AND = 7'b0000000;
+
+    // MUL funct3
+    localparam funct7_t F3_MUL      = 3'b000;
+    localparam funct7_t F3_MULH     = 3'b001;
+    localparam funct7_t F3_MULHSU   = 3'b010;
+    localparam funct7_t F3_MULHU    = 3'b011;
+
+    // MUL funct7
+    localparam funct7_t F7_MUL      = 7'b0000001;
+    localparam funct7_t F7_MULH     = 7'b0000001;
+    localparam funct7_t F7_MULHSU   = 7'b0000001;
+    localparam funct7_t F7_MULHU    = 7'b0000001;
 
 // define pipeline stage register packs
 
@@ -284,4 +303,11 @@ typedef enum logic{
     BOOTMODE_DOWNLOAD,
     BOOTMODE_NORMAL
 } bootmode_t;
+
+typedef struct packed {
+    logic retired_instr;
+    logic branch_taken;
+    logic branch_miss;
+    logic cpu_stall;
+} cpu_perf_t;
 endpackage
