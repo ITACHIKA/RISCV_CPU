@@ -124,6 +124,23 @@ alu_ex alu (
     .result(alu_result_ex)
 );
 
+mult_ex #(
+    .USE_DSP(1 /* default 1'b1 */),
+    .DIV_DESIGN(0) // radix2 div
+ ) mult_ex (
+    .clk    (clk),
+    .reset_n(reset_n),
+    .a      (alu_a_ex),
+    .b      (alu_b_ex),
+    .mult_op(id_ex_reg_q.mult_op),
+    .is_mult(is_mult_ex),
+    .rdrpc  (redirect_pc_request_from_mem), // redirect pc request from MEM stage, to flush the mult pipeline if needed
+
+    // Outputs
+    .result     (mult_result_ex),
+    .mult_stall (mult_stall_ex)
+);
+
 control_flow_resolver_ex control_flow_resolver (
     // Inputs
     .current_pc        (id_ex_reg_q.pc),
@@ -142,22 +159,6 @@ control_flow_resolver_ex control_flow_resolver (
     .btb_update_valid   (btb_update_valid_ex),
     .btb_update_type    (btb_update_type_ex),
     .btb_actual_taken   (btb_actual_taken_ex)
-);
-
-mult_ex #(
-    .USE_DSP(1 /* default 1'b1 */)
- ) mult_ex (
-    .clk    (clk),
-    .reset_n(reset_n),
-    .a      (alu_a_ex),
-    .b      (alu_b_ex),
-    .mult_op(id_ex_reg_q.mult_op),
-    .is_mult(is_mult_ex),
-    .rdrpc  (redirect_pc_request_from_mem), // redirect pc request from MEM stage, to flush the mult pipeline if needed
-
-    // Outputs
-    .result     (mult_result_ex),
-    .mult_stall (mult_stall_ex)
 );
 
 always_comb begin

@@ -15,7 +15,7 @@ CC       := riscv64-unknown-elf-gcc
 OBJCOPY  := riscv64-unknown-elf-objcopy
 OBJDUMP  := riscv64-unknown-elf-objdump
 
-ARCH     := rv32i
+ARCH     := rv32i_zmmul
 ABI      := ilp32
 
 ENTRY    := _start

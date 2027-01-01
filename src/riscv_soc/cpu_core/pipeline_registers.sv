@@ -38,7 +38,7 @@ always_comb begin
     if(mult_stall_ex) begin
         if_id_reg_next = if_id_reg_q; // Stall the IF/ID register on mult stall
         id_ex_reg_next = id_ex_reg_q; // Stall the ID/EX register on mult stall
-        ex_mem_reg_next.valid = 1'b0; // Stall the EX/MEM register on mult stall
+        ex_mem_reg_next.valid = 1'b0; // Insert bubble to EX/MEM register on mult stall
     end
     if(redirect_request_mem) begin
         if_id_reg_next.valid = 1'b0; // Flush the IF/ID register on redirect

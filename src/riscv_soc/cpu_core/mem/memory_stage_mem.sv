@@ -64,6 +64,13 @@ always_comb begin
     mem_wb_reg_d.reg_we      = ex_mem_reg_q.reg_we;
     mem_wb_reg_d.wb_sel      = ex_mem_reg_q.wb_sel;
     mem_wb_reg_d.valid       = ex_mem_reg_q.valid;
+    // removed the case for WB_MEM forwarding since in this design load-use stalls pipeline for 2 cycles and there is no need to forward MEM from WB to EX
+    unique case (ex_mem_reg_q.wb_sel)
+        WB_ALU:  mem_wb_reg_d.forward_data = ex_mem_reg_q.alu_result;
+        WB_MULT: mem_wb_reg_d.forward_data = ex_mem_reg_q.alu_result;
+        WB_PC:   mem_wb_reg_d.forward_data = ex_mem_reg_q.pcplus4;
+        WB_MEM:  mem_wb_reg_d.forward_data = 32'd0; // no forwarding for MEM result
+    endcase
 end
 
 endmodule

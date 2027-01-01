@@ -74,13 +74,20 @@ package riscv_pkg;
         RS_FORWARD_WB
     } rs_forward_mux_sel_t;
 
+    // easier to distinguish MUL and DIV series op
     typedef enum logic [3:0] {
-        MULT_INVALID,
-        MULT_MUL,
-        MULT_MULH,
-        MULT_MULHSU,
-        MULT_MULHU
-    } mult_op_t; // zmmul now, will extend to M later
+        MULT_INVALID= 4'b0000,
+
+        MULT_MUL    = 4'b0100,
+        MULT_MULH   = 4'b0101,
+        MULT_MULHSU = 4'b0110,
+        MULT_MULHU  = 4'b0111,
+
+        MULT_DIV    = 4'b1100,
+        MULT_DIVU   = 4'b1101,
+        MULT_REM    = 4'b1110,
+        MULT_REMU   = 4'b1111
+    } mult_op_t; // MULT unit opcode, which include DIV and REM
 
     typedef logic [6:0] opcode_t;
     localparam opcode_t OPCODE_LOAD =  7'b0000011;
@@ -148,7 +155,11 @@ package riscv_pkg;
         OP_MUL    = {7'b0000001, 3'b000},
         OP_MULH   = {7'b0000001, 3'b001},
         OP_MULHSU = {7'b0000001, 3'b010},
-        OP_MULHU  = {7'b0000001, 3'b011};
+        OP_MULHU  = {7'b0000001, 3'b011},
+        OP_DIV    = {7'b0000001, 3'b100},
+        OP_DIVU   = {7'b0000001, 3'b101},
+        OP_REM    = {7'b0000001, 3'b110},
+        OP_REMU   = {7'b0000001, 3'b111};
 
 // define pipeline stage register packs
 
@@ -243,6 +254,9 @@ typedef struct packed {
     // logic [31:0] mem_data; // data read from memory
     // this is not needed since dmem now has 1 cycle read latency and data is available in WB stage
     // no need to pass it from MEM stage to WB stage
+    logic [31:0] forward_data;
+    // Select forwarded data from WB to EX stage in MEM stage, for timing.
+    // This is fine since no MEM will be forwarded to EX, only ALU and PC.
     
     logic [31:0] rs2_data; // for store instruction
     logic [4:0] rd;

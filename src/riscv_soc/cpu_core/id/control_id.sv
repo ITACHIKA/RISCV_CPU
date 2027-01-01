@@ -125,6 +125,22 @@ always_comb begin
                     mult_op = MULT_MULHU;
                     wb_sel = WB_MULT;
                 end
+                OP_DIV: begin
+                    mult_op = MULT_DIV;
+                    wb_sel = WB_MULT;
+                end
+                OP_DIVU: begin
+                    mult_op = MULT_DIVU;
+                    wb_sel = WB_MULT;
+                end
+                OP_REM: begin
+                    mult_op = MULT_REM;
+                    wb_sel = WB_MULT;
+                end
+                OP_REMU: begin
+                    mult_op = MULT_REMU;
+                    wb_sel = WB_MULT;
+                end
                 default: begin
                     alu_op = ALU_INVALID;
                     mult_op = MULT_INVALID;

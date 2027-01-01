@@ -17,6 +17,8 @@ void uart_init(uint32_t baud_divider)
                        UARTCFG_RX_ENABLE;
 }
 
+// It might be wasteful to use separate reg for deinit.
+// One can use uart_init(0) to deinit the UART
 void uart_deinit(void)
 {
     UART->UARTCFGSET = UARTCFG_DEINIT;

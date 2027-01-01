@@ -41,16 +41,7 @@ always_comb begin
     endcase
 end
 
-// special mux for forwarding only
-// removed the case for WB_MEM forwarding since in this design load-use stalls pipeline for 2 cycles and there is no need to forward MEM from WB to EX
-always_comb begin
-    unique case (mem_wb_reg_q.wb_sel)
-        WB_ALU:  wb_forward_data_wb = mem_wb_reg_q.alu_result;
-        WB_MULT: wb_forward_data_wb = mem_wb_reg_q.alu_result;
-        WB_PC:   wb_forward_data_wb = mem_wb_reg_q.pcplus4;
-        default: wb_forward_data_wb = 32'd0;
-    endcase
-end
+assign wb_forward_data_wb = mem_wb_reg_q.forward_data;
 
 assign rd_addr_wb = mem_wb_reg_q.rd;
 assign rd_we_wb   = mem_wb_reg_q.reg_we && mem_wb_reg_q.valid;
