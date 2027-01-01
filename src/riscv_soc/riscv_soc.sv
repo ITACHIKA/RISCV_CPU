@@ -6,7 +6,8 @@ module riscv_soc (
     // Inputs
     input logic clk,
     input logic reset_n,
-    input logic gpio_btn_in,
+    // input logic reset_btn_in,
+    input logic boot_btn_in,
     input logic uart_rx,
 
     // Outputs
@@ -145,7 +146,8 @@ gpio gpio (
     .gpio_addr  (data_req_addr_mem),
     .gpio_wdata (data_req_wdata_mem),
     .gpio_wstrb (data_req_wstrb_mem),
-    .gpio_btn_in(gpio_btn_in),
+    .gpio_btn0_in(boot_btn_in),
+    // .gpio_btn1_in(reset_btn_in),
 
     // Outputs
     .rdata       (gpio_rdata_wb),
@@ -205,6 +207,6 @@ always_comb begin
     endcase
 end
 
-assign reset_vector = (bootmode == BOOTMODE_DOWNLOAD) ? 32'h0000_0000 : 32'h0000_1000;
+assign reset_vector = (bootmode == BOOTMODE_DOWNLOAD)||boot_btn_in ? 32'h0000_0000 : 32'h0000_1000;
 
 endmodule

@@ -9,7 +9,8 @@ module gpio (
     input logic [31:0] gpio_addr,
     input logic [31:0] gpio_wdata,
     input logic [3:0] gpio_wstrb,
-    input logic gpio_btn_in,
+    input logic gpio_btn0_in,
+    input logic gpio_btn1_in,
 
     // Outputs
     output logic [31:0] rdata,
@@ -20,7 +21,7 @@ logic [31:0] led_reg;
 logic [31:0] btn_reg;
 
 assign gpio_led_out = led_reg[0];
-assign btn_reg = {31'd0, gpio_btn_in};
+assign btn_reg = {30'd0, gpio_btn1_in, gpio_btn0_in};
 
 // Only decode lower 16 bits of the address for GPIO
 // Since address resolver already generates appropriate write enable and read enable signals, we don't need to check complete address range here.

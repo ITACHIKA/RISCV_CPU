@@ -16,7 +16,7 @@ module cmod_a7_top (
 logic clk;
 logic reset_n;
 logic soc_led;
-(* ASYNC_REG = "TRUE" *) logic [1:0] gpio_btn_sync_ff;
+(* ASYNC_REG = "TRUE" *) logic [1:0] gpio_btn_sync_ff0;
 
 // assign clk     = sysclk;
 assign led[0]  = soc_led;
@@ -24,19 +24,14 @@ logic clk_locked;
 logic [1:0] reset_sync_ff = 2'b00;
 
 always_ff @(posedge clk) begin
-    if (!reset_n) begin
-        gpio_btn_sync_ff <= 2'b00;
-    end
-    else begin
-        gpio_btn_sync_ff[0] <= btn[1];
-        gpio_btn_sync_ff[1] <= gpio_btn_sync_ff[0];
-    end
+    gpio_btn_sync_ff0[0] <= btn[1];
+    gpio_btn_sync_ff0[1] <= gpio_btn_sync_ff0[0];
 end
 
 clk_wiz_0 clk_wiz_inst (
     // Inputs
     .clk_in1(sysclk),
-    .reset(reset),
+    .reset(btn[0]),
 
     // Outputs
     .clk_out1(clk),
@@ -45,14 +40,14 @@ clk_wiz_0 clk_wiz_inst (
 
 riscv_soc soc (
     // Inputs
-    .clk        (clk),
-    .reset_n    (reset_n),
-    .gpio_btn_in(gpio_btn_sync_ff[1]),
-    .uart_rx   (pio2),
+    .clk            (clk),
+    .reset_n        (reset_n),
+    .boot_btn_in    (gpio_btn_sync_ff0[1]),
+    .uart_rx        (pio2),
 
     // Outputs
-    .gpio_led_out(soc_led),
-    .uart_tx   (pio1)
+    .gpio_led_out   (soc_led),
+    .uart_tx        (pio1)
 );
 
 always_ff @(posedge clk or negedge clk_locked) begin
